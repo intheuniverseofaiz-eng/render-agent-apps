@@ -5,5 +5,11 @@
 # deploys it.
 # Apps: 0
 
-# No apps yet. The first run will add one.
+# No apps yet. The first run will add one. Render won't create a Blueprint
+# with no resources, so this free env group holds its place until then.
+envVarGroups:
+  - name: agent-apps-placeholder
+    envVars:
+      - key: PLACEHOLDER
+        value: "1"
 services: []
