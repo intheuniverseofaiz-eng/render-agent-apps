@@ -1,0 +1,53 @@
+{
+  "user": "universe",
+  "appName": "feature-board-06f7",
+  "prompt": "A feature request board for a small AI startup. Anyone can post a feature request with a title and a short description, upvote the requests they like, and the board always shows the most-voted requests at the top. Requests and votes have to be saved in a database, so they are still there for everyone after a refresh.",
+  "summary": "A feature request board where anyone can post requests and upvote them, with the list always sorted by vote count. Votes and requests must persist across refreshes for all visitors, so this needs a web_service API backed by postgres (to store and tally requests/votes), plus a static_site frontend that calls the API to list, submit, and upvote requests.",
+  "createdAt": "2026-12-10T20:12:33.754Z",
+  "resourcePrefix": "vibe",
+  "manifest": {
+    "services": [
+      {
+        "name": "feature-board-api",
+        "kind": "web_service",
+        "rootDir": "api",
+        "runtime": "node",
+        "buildCommand": "npm install && npm run build",
+        "startCommand": "node dist/index.js",
+        "preDeployCommand": "npm run migrate",
+        "healthCheckPath": "/health",
+        "dataCheckPath": "/api/features",
+        "envVars": [
+          {
+            "key": "DATABASE_URL",
+            "fromDatabase": {
+              "property": "connectionString"
+            }
+          }
+        ]
+      },
+      {
+        "name": "feature-board-web",
+        "kind": "static_site",
+        "rootDir": "web",
+        "runtime": "static",
+        "buildCommand": "npm install && npm run build",
+        "staticPublishPath": "dist",
+        "envVars": [
+          {
+            "key": "VITE_API_HOST",
+            "fromService": {
+              "name": "feature-board-api",
+              "envVarKey": "RENDER_EXTERNAL_HOSTNAME"
+            }
+          }
+        ]
+      }
+    ],
+    "databases": [
+      {
+        "name": "feature-board-db"
+      }
+    ]
+  }
+}

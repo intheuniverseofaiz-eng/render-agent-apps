@@ -3,13 +3,52 @@
 # One Blueprint holds every app the factory has built, each in its own
 # project. A run appends its app here, and Render's Blueprint sync
 # deploys it.
-# Apps: 0
+# Apps: 1
 
-# No apps yet. The first run will add one. Render won't create a Blueprint
-# with no resources, so this free env group holds its place until then.
-envVarGroups:
-  - name: agent-apps-placeholder
-    envVars:
-      - key: PLACEHOLDER
-        value: "1"
-services: []
+projects:
+  # ── universe/feature-board-06f7 ────────────────────
+  - name: vibe-universe-feature-board-06f7
+    environments:
+      - name: production
+        services:
+          - type: web
+            name: vibe-universe-feature-board-06f7-api
+            runtime: node
+            plan: 0.5c-512mb
+            region: oregon
+            rootDir: "apps/universe/feature-board-06f7/api"
+            buildCommand: "npm install && npm run build"
+            preDeployCommand: "npm run migrate"
+            startCommand: "node dist/index.js"
+            healthCheckPath: "/health"
+            autoDeployTrigger: commit
+            buildFilter:
+              paths:
+                - "apps/universe/feature-board-06f7/api/**"
+            envVars:
+              - key: "DATABASE_URL"
+                fromDatabase:
+                  name: vibe-universe-feature-board-06f7-db
+                  property: "connectionString"
+          - type: web
+            name: vibe-universe-feature-board-06f7-web
+            runtime: static
+            rootDir: "apps/universe/feature-board-06f7/web"
+            buildCommand: "npm install && npm run build"
+            staticPublishPath: "dist"
+            autoDeployTrigger: commit
+            buildFilter:
+              paths:
+                - "apps/universe/feature-board-06f7/web/**"
+            envVars:
+              - key: "VITE_API_HOST"
+                fromService:
+                  name: vibe-universe-feature-board-06f7-api
+                  type: web
+                  envVarKey: "RENDER_EXTERNAL_HOSTNAME"
+        databases:
+          - name: vibe-universe-feature-board-06f7-db
+            plan: 0.1c-256mb
+            region: oregon
+            postgresMajorVersion: "18"
+            ipAllowList: []
